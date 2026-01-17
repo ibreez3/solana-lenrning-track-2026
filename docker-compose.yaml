@@ -1,0 +1,24 @@
+services:
+  solana-dev:
+    image: registry.cn-hangzhou.aliyuncs.com/ibreez3/solana-dev:v1.18.26
+    container_name: solana-dev-node-v1.18.26
+    restart: unless-stopped
+    ports:
+      - "8899:8899"  # RPC 端口
+      - "8900:8900"  # WebSocket 端口
+      - "9000:9000"  # Metrics 端口
+      - "8000:8000"  # 监控端口
+    volumes:
+      # 为 v1.18.26 单独命名数据卷，避免版本冲突
+      - ./solana/v1.18.26/ledger:/solana-dev/ledger
+      - ./solana/v1.18.26/keys:/solana-dev/.config/solana
+      - ./solana/v1.18.26/logs:/var/log/solana
+    environment:
+      - SOLANA_CLI_CONFIG=/solana-dev/.config/solana/cli/config.yml
+      - PATH=/root/.cargo/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "100m"    # 单个日志文件最大 100MB
+        max-file: "5"       # 最多保留 5 个日志文件（总上限 500MB）
+        compress: "true"    # 压缩旧日志%
